@@ -1,0 +1,6 @@
+{
+  "name": "Wordigo",
+  "description": "Voice-first English learning adventure for children aged 6 to 8 with Indian English audio, contextual Hinglish support, interactive worlds, mini-games, and a parent dashboard.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,213 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isBoundedStringList(arr, maxLen) {
+      return arr is list
+        && arr.size() <= maxLen
+        && (arr.size() == 0 || (arr[0] is string && arr[0].size() <= 80));
+    }
+
+    function isValidChildProfile(data) {
+      return data.keys().hasAll([
+          'ownerId', 'childAge', 'childAvatar', 'explorerTitle',
+          'mascotAccessory', 'parentalConsentAccepted', 'speechRate',
+          'hinglishSupport', 'soundEffects', 'micEnabled', 'voicePreset',
+          'preferredVoiceURI', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'childAge', 'childAvatar', 'explorerTitle',
+          'mascotAccessory', 'parentalConsentAccepted', 'speechRate',
+          'hinglishSupport', 'soundEffects', 'micEnabled', 'voicePreset',
+          'preferredVoiceURI', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.childAge is int && data.childAge in [6, 7, 8]
+        && data.childAvatar is string && data.childAvatar.size() >= 1 && data.childAvatar.size() <= 40
+        && data.explorerTitle is string && data.explorerTitle.size() >= 1 && data.explorerTitle.size() <= 60
+        && data.mascotAccessory is string && data.mascotAccessory.size() >= 1 && data.mascotAccessory.size() <= 40
+        && data.parentalConsentAccepted is bool
+        && data.speechRate is number && data.speechRate >= 0.7 && data.speechRate <= 1.2
+        && data.hinglishSupport is bool
+        && data.soundEffects is bool
+        && data.micEnabled is bool
+        && data.voicePreset is string && data.voicePreset.size() >= 1 && data.voicePreset.size() <= 40
+        && data.preferredVoiceURI is string && data.preferredVoiceURI.size() >= 1 && data.preferredVoiceURI.size() <= 120
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLearningProgress(data) {
+      return data.keys().hasAll([
+          'ownerId', 'totalStars', 'xp', 'streakDays', 'lastPracticeDate',
+          'lastDailyBonusClaimDate', 'completedLessonIds', 'masteredWordIds',
+          'unlockedAccessoryIds', 'unlockedBadgeIds', 'totalMinutesPracticed',
+          'speakingSessionsCount', 'listeningSessionsCount', 'gamesWonCount',
+          'dailyMissionProgress', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'totalStars', 'xp', 'streakDays', 'lastPracticeDate',
+          'lastDailyBonusClaimDate', 'completedLessonIds', 'masteredWordIds',
+          'unlockedAccessoryIds', 'unlockedBadgeIds', 'totalMinutesPracticed',
+          'speakingSessionsCount', 'listeningSessionsCount', 'gamesWonCount',
+          'dailyMissionProgress', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.totalStars is int && data.totalStars >= 0 && data.totalStars <= 1000000
+        && data.xp is int && data.xp >= 0 && data.xp <= 10000000
+        && data.streakDays is int && data.streakDays >= 0 && data.streakDays <= 10000
+        && data.lastPracticeDate is string && data.lastPracticeDate.size() <= 32
+        && data.lastDailyBonusClaimDate is string && data.lastDailyBonusClaimDate.size() <= 32
+        && isBoundedStringList(data.completedLessonIds, 100)
+        && isBoundedStringList(data.masteredWordIds, 100)
+        && isBoundedStringList(data.unlockedAccessoryIds, 30)
+        && isBoundedStringList(data.unlockedBadgeIds, 30)
+        && data.totalMinutesPracticed is int && data.totalMinutesPracticed >= 0 && data.totalMinutesPracticed <= 1000000
+        && data.speakingSessionsCount is int && data.speakingSessionsCount >= 0 && data.speakingSessionsCount <= 100000
+        && data.listeningSessionsCount is int && data.listeningSessionsCount >= 0 && data.listeningSessionsCount <= 100000
+        && data.gamesWonCount is int && data.gamesWonCount >= 0 && data.gamesWonCount <= 100000
+        && data.dailyMissionProgress is int && data.dailyMissionProgress >= 0 && data.dailyMissionProgress <= 20
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPracticeSession(data) {
+      return data.keys().hasAll([
+          'ownerId', 'type', 'worldId', 'title', 'starsEarned',
+          'accuracyScore', 'durationSeconds', 'usedVoice', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'type', 'worldId', 'title', 'starsEarned',
+          'accuracyScore', 'durationSeconds', 'usedVoice', 'createdAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.type is string && data.type in ['lesson', 'speaking', 'listening', 'game']
+        && data.worldId is string && data.worldId.size() >= 1 && data.worldId.size() <= 64
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 100
+        && data.starsEarned is int && data.starsEarned >= 0 && data.starsEarned <= 50
+        && data.accuracyScore is int && data.accuracyScore >= 0 && data.accuracyScore <= 100
+        && data.durationSeconds is int && data.durationSeconds >= 0 && data.durationSeconds <= 7200
+        && data.usedVoice is bool
+        && data.createdAt is timestamp;
+    }
+
+    function parentProfileExists(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId));
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidChildProfile(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidChildProfile(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'childAge', 'childAvatar', 'explorerTitle', 'mascotAccessory',
+            'voicePreset', 'preferredVoiceURI', 'updatedAt'
+          ]) ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'parentalConsentAccepted', 'speechRate', 'hinglishSupport',
+            'soundEffects', 'micEnabled', 'voicePreset', 'preferredVoiceURI', 'updatedAt'
+          ]) ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'childAge', 'childAvatar', 'explorerTitle', 'mascotAccessory',
+            'parentalConsentAccepted', 'speechRate', 'hinglishSupport',
+            'soundEffects', 'micEnabled', 'voicePreset', 'preferredVoiceURI', 'updatedAt'
+          ])
+        );
+
+      allow delete: if isVerifiedUser() && isValidId(userId) && isOwner(userId);
+
+      match /progress/{progressId} {
+        allow get: if isValidId(userId) && isValidId(progressId) && isOwner(userId);
+        allow list: if false;
+
+        allow create: if isVerifiedUser()
+          && isValidId(userId)
+          && progressId == 'summary'
+          && isOwner(userId)
+          && isValidLearningProgress(incoming())
+          && incoming().updatedAt == request.time
+          && parentProfileExists(userId);
+
+        allow update: if isVerifiedUser()
+          && isValidId(userId)
+          && progressId == 'summary'
+          && isOwner(userId)
+          && isValidLearningProgress(incoming())
+          && incoming().ownerId == existing().ownerId
+          && incoming().updatedAt == request.time
+          && parentProfileExists(userId)
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'totalStars', 'xp', 'streakDays', 'lastPracticeDate',
+            'lastDailyBonusClaimDate', 'completedLessonIds', 'masteredWordIds',
+            'unlockedAccessoryIds', 'unlockedBadgeIds', 'totalMinutesPracticed',
+            'speakingSessionsCount', 'listeningSessionsCount', 'gamesWonCount',
+            'dailyMissionProgress', 'updatedAt'
+          ]);
+
+        allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(progressId) && isOwner(userId);
+      }
+
+      match /sessions/{sessionId} {
+        allow get: if isValidId(userId) && isValidId(sessionId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(sessionId)
+          && isOwner(userId)
+          && isValidPracticeSession(incoming())
+          && incoming().createdAt == request.time
+          && parentProfileExists(userId);
+
+        allow update: if false;
+        allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(sessionId) && isOwner(userId);
+      }
+    }
+  }
+}

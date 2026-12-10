@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <script>
+      (function () {
+        function isExtensionError(filename, stack) {
+          var src = String(filename || '') + ' ' + String(stack || '');
+          return src.indexOf('chrome-extension://') !== -1 || src.indexOf('moz-extension://') !== -1;
+        }
+        window.addEventListener(
+          'error',
+          function (event) {
+            if (isExtensionError(event.filename, event.error && event.error.stack)) {
+              event.preventDefault();
+              event.stopImmediatePropagation();
+            }
+          },
+          true
+        );
+        window.addEventListener(
+          'unhandledrejection',
+          function (event) {
+            var reason = event.reason;
+            if (reason && isExtensionError('', reason.stack || reason.message)) {
+              event.preventDefault();
+              event.stopImmediatePropagation();
+            }
+          },
+          true
+        );
+      })();
+    </script>
+    <title>Wordigo — Voice-First English Adventure for Kids</title>
+    <meta
+      name="description"
+      content="Wordigo helps children aged 6–8 speak, listen, and build English sentences through playful voice-first adventures with natural Indian English and contextual Hinglish."
+    />
+    <meta property="og:title" content="Wordigo — Voice-First English Adventure for Kids" />
+    <meta
+      property="og:description"
+      content="Voice-first English learning worlds, speaking practice, listening stories, and mini-games designed for kids aged 6–8."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0D9488" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-[#F8FAF9] text-[#182230] antialiased selection:bg-teal-200 selection:text-teal-950">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

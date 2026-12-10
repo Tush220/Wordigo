@@ -1,0 +1,250 @@
+{
+  "entities": {
+    "ChildProfile": {
+      "title": "ChildProfile",
+      "description": "Privacy-first child explorer profile and parent-controlled audio and privacy preferences. Contains no raw recordings or child real names.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the parent account."
+        },
+        "childAge": {
+          "type": "integer",
+          "enum": [6, 7, 8],
+          "description": "Child age band (6, 7, or 8)."
+        },
+        "childAvatar": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Selected character avatar identifier."
+        },
+        "explorerTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Preset fun explorer title chosen without typing."
+        },
+        "mascotAccessory": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Equipped Kiko mascot accessory ID."
+        },
+        "parentalConsentAccepted": {
+          "type": "boolean",
+          "description": "Parent privacy consent acknowledgment."
+        },
+        "speechRate": {
+          "type": "number",
+          "description": "TTS voice rate between 0.7 and 1.2."
+        },
+        "hinglishSupport": {
+          "type": "boolean",
+          "description": "Whether contextual Hinglish scaffolding prompts are enabled."
+        },
+        "soundEffects": {
+          "type": "boolean",
+          "description": "Whether celebratory chime sound effects are enabled."
+        },
+        "micEnabled": {
+          "type": "boolean",
+          "description": "Parent toggle allowing voice microphone exercises."
+        },
+        "voicePreset": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Selected voice character preset (e.g. kiko-cheerful, didi-warm, dada-calm, slow-clear)."
+        },
+        "preferredVoiceURI": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Selected browser SpeechSynthesis voiceURI or 'auto'."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "ownerId",
+        "childAge",
+        "childAvatar",
+        "explorerTitle",
+        "mascotAccessory",
+        "parentalConsentAccepted",
+        "speechRate",
+        "hinglishSupport",
+        "soundEffects",
+        "micEnabled",
+        "voicePreset",
+        "preferredVoiceURI",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LearningProgress": {
+      "title": "LearningProgress",
+      "description": "Aggregated learning progress, streaks, mastered words, completed lessons, and unlocked rewards for a child.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "totalStars": {
+          "type": "integer"
+        },
+        "xp": {
+          "type": "integer"
+        },
+        "streakDays": {
+          "type": "integer"
+        },
+        "lastPracticeDate": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "lastDailyBonusClaimDate": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "completedLessonIds": {
+          "type": "array",
+          "description": "Bounded list of up to 100 completed lesson IDs."
+        },
+        "masteredWordIds": {
+          "type": "array",
+          "description": "Bounded list of up to 100 mastered vocabulary IDs."
+        },
+        "unlockedAccessoryIds": {
+          "type": "array",
+          "description": "Bounded list of up to 30 unlocked mascot accessories."
+        },
+        "unlockedBadgeIds": {
+          "type": "array",
+          "description": "Bounded list of up to 30 unlocked achievement badges."
+        },
+        "totalMinutesPracticed": {
+          "type": "integer"
+        },
+        "speakingSessionsCount": {
+          "type": "integer"
+        },
+        "listeningSessionsCount": {
+          "type": "integer"
+        },
+        "gamesWonCount": {
+          "type": "integer"
+        },
+        "dailyMissionProgress": {
+          "type": "integer"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "totalStars",
+        "xp",
+        "streakDays",
+        "lastPracticeDate",
+        "lastDailyBonusClaimDate",
+        "completedLessonIds",
+        "masteredWordIds",
+        "unlockedAccessoryIds",
+        "unlockedBadgeIds",
+        "totalMinutesPracticed",
+        "speakingSessionsCount",
+        "listeningSessionsCount",
+        "gamesWonCount",
+        "dailyMissionProgress",
+        "updatedAt"
+      ]
+    },
+    "PracticeSession": {
+      "title": "PracticeSession",
+      "description": "Privacy-safe metadata record of a completed lesson, speaking practice, listening story, or mini-game. Never stores raw voice audio.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["lesson", "speaking", "listening", "game"]
+        },
+        "worldId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "starsEarned": {
+          "type": "integer"
+        },
+        "accuracyScore": {
+          "type": "integer"
+        },
+        "durationSeconds": {
+          "type": "integer"
+        },
+        "usedVoice": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "type",
+        "worldId",
+        "title",
+        "starsEarned",
+        "accuracyScore",
+        "durationSeconds",
+        "usedVoice",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/ChildProfile" },
+      "description": "Parent-owned child explorer profile and privacy/audio settings."
+    },
+    "/users/{userId}/progress/{progressId}": {
+      "schema": { "$ref": "#/entities/LearningProgress" },
+      "description": "Child learning progress summary document (progressId = 'summary')."
+    },
+    "/users/{userId}/sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/PracticeSession" },
+      "description": "Privacy-safe session history for the Parent Dashboard."
+    }
+  }
+}
